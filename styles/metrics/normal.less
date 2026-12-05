@@ -1,0 +1,66 @@
+html {
+  --page-pw: 12px;
+  --page-ph: 12px;
+
+  --icon-size: 16px;
+  --icon-p: 4px;
+  --icon-btn-size: calc(var(--icon-size) + 2 * var(--icon-p));
+  --collapse-btn-size: calc(var(--icon-size) + var(--icon-p));
+
+  --focus-shadow: 0 0 2px 2px highlight;
+  --active-tab-shadow-metrics: 1px 1px 2px 1px;
+  --ephemeral-hover-shadow-metrics: 0 0 1px 1px;
+
+  --notification-mw: var(--page-ph);
+  --notification-mh: var(--page-ph);
+  --notification-fade-time: 200ms;
+
+  --modal-fade-time: 100ms;
+
+  --group-border: 0.5px solid var(--group-border-clr);
+  --group-border-radius: 9px;
+  --group-ph: 6px;
+  --group-header-font-weight: 550;
+  --group-header-font-size: 13pt;
+
+  --divider-border: 1px solid var(--group-border-clr);
+
+  --ctrl-border: 1px solid var(--ctrl-border-clr);
+  --ctrl-border-radius: 5px;
+  --ctrl-pw: 6px;
+  --ctrl-ph: 3px;
+  --ctrl-mw: 8px;
+  --ctrl-mh: 6px;
+
+  --dialog-pw: var(--page-pw);
+  --dialog-ph: var(--page-ph);
+
+  --menu-mw: 12px;
+  --menu-mh: var(--ctrl-mh);
+
+  --input-text-pw: 3px;
+  --input-text-ph: 2px;
+  --input-text-border-radius: 3px;
+
+  // The drag-and-drop ghost
+  --ghost-border-width: 2px;
+
+  // Width of various markers used on tabs.
+  --container-indicator-bw: 4px;
+
+  // Used only for text lists; lists with icons should be indented according
+  // to the icon size.
+  --text-list-indent-w: var(--icon-btn-size);
+
+  --item-h: var(--icon-btn-size); /* must match because items have favicons */
+  --item-gap-w: var(--ctrl-pw);
+
+  // Nested children should be indented such that the left side of the icon
+  // lines up with the beginning of the title in the container.
+  --item-indent-w: calc(
+    var(--icon-btn-size) + var(--item-gap-w) - var(--icon-p) -
+      var(--indent-guide-w)
+  );
+
+  --indent-guide-w: 1px;
+}

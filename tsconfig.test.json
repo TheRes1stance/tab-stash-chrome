@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+
+  "compilerOptions": {
+    "removeComments": false,
+    "verbatimModuleSyntax": false,
+
+    "types": ["@types/mocha"],
+
+    "outDir": "build.test"
+  },
+
+  "include": ["./src/**/*.test.ts"]
+}

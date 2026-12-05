@@ -180,15 +180,7 @@ const commands: {[key: string]: (t?: Tab) => Promise<void>} = {
       : commands.show_tab(),
 
   async show_tab() {
-    await model.restoreTabs(
-      [
-        {
-          title: "Tab Stash",
-          url: browser.runtime.getURL("stash-list.html"),
-        },
-      ],
-      {},
-    );
+    await show_page("Tab Stash", "stash-list.html");
   },
 
   async stash_all(tab?: Tab) {
@@ -286,17 +278,20 @@ async function stash_something(options: {
 }
 
 function show_setup_page() {
-  model.attempt(() =>
-    model.restoreTabs(
-      [
-        {
-          title: $t("setupTabTitle"),
-          url: browser.runtime.getURL("setup.html"),
-        },
-      ],
-      {},
-    ),
-  );
+  model.attempt(() => show_page($t("setupTabTitle"), "setup.html"));
+}
+
+/** Opens one of our pages as a tab in the target window (or switches to it if
+ * it's open there already).  If there's no target window because no browser
+ * window is open at all (see ensureTargetWindow()), the page gets a new window
+ * of its own. */
+async function show_page(title: string, path: string) {
+  const url = browser.runtime.getURL(path);
+  if (model.tabs.targetWindow.value === undefined) {
+    await browser.windows.create({url});
+    return;
+  }
+  await model.restoreTabs([{title, url}], {});
 }
 
 /** The model opens the stash (and other pages) in the window which has the
@@ -304,11 +299,16 @@ function show_setup_page() {
  * at all--e.g. when the shortcut is set to "Global" in
  * chrome://extensions/shortcuts--and showing the stash would then fail with "No
  * target window".  In that case, use the window the user acted in, or else the
- * last-focused one. */
+ * last-focused one.
+ *
+ * On macOS, Chrome keeps running after the last window is closed, so there may
+ * be no window at all; getLastFocused() fails then, and the target window stays
+ * unset (show_page() opens a new window instead). */
 async function ensureTargetWindow(model: Model, windowId?: number) {
   if (model.tabs.targetWindow.value !== undefined) return;
   if (windowId === undefined) {
-    windowId = (await browser.windows.getLastFocused()).id;
+    const win = await browser.windows.getLastFocused().catch(() => undefined);
+    windowId = win?.id;
   }
   if (windowId !== undefined) model.tabs.whenWindowFocusChanged(windowId);
 }
@@ -450,7 +450,7 @@ logErrorsFrom(async () => {
       }
 
       await model.options.local.set({migrated_tab_markers_applied: true});
-    });
+    }).catch(() => {}); // already logged
   }
 
   //
@@ -543,7 +543,7 @@ logErrorsFrom(async () => {
     browser.bookmarks.onChanged.addListener(close_removed_bookmarks);
     browser.bookmarks.onMoved.addListener(close_removed_bookmarks);
     browser.bookmarks.onRemoved.addListener(close_removed_bookmarks);
-  });
+  }).catch(() => {}); // already logged
 
   //
   // Setup a background job to discard (unload, but keep open) hidden tabs that
@@ -598,4 +598,7 @@ logErrorsFrom(async () => {
     discard_old_hidden_tabs,
     model.options.local.state.autodiscard_interval_min * 60 * 1000,
   );
+}).catch(() => {
+  // Already logged by logErrorsFrom(); don't report it again as "Uncaught (in
+  // promise)".
 });

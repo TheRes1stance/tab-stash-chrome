@@ -79,7 +79,10 @@ function* walk(dir) {
  */
 function readAllMessages(tree) {
   const messages = new Map(); // locale -> message_json
-  for (const locale of readdirSync(tree)) {
+  // Only directories are locales (macOS Finder litters .DS_Store files).
+  for (const entry of readdirSync(tree, {withFileTypes: true})) {
+    if (!entry.isDirectory()) continue;
+    const locale = entry.name;
     const path = join(tree, locale, "messages.json");
     const json = JSON.parse(readFileSync(path, "utf-8"));
     messages.set(locale, json);

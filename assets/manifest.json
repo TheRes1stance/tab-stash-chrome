@@ -3,7 +3,7 @@
   "minimum_chrome_version": "127",
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA17yTCUgg2t2UPZOp8wMIBunW3qgS6uW/UIubeHBPX3kzJHZeYNCrvlkGSbmQc9qiP4KRnHwoWMeH5IR8lnofuKZv2Wll/exHgPOL7hIpX6Y7iIjWBUxwN5DMpMKeLEN810S9010f1g2WH+efEV8TDVwkiqr0mjRvuEh4D5tV8m+OhBZvbcxDfDmtzhpglgXVXi0neo1dbv+Q+g83KSmU8BZgET3jusWjQYxf6ERi8hxZraHFpewdq4l2HFTHTgdP6gkeVE7dY07/z+2FCXEPTQ4PL5dV+tuw7mWsLIUhj6GavpT7JObzXyyZaBLkB9sC3V4Wj5x6wE6bvRQJIorgZQIDAQAB",
   "description": "__MSG_extensionDescription__",
   "icons": {

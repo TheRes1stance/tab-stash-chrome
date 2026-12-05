@@ -188,7 +188,7 @@ export class State {
       }
     }
     /* c8 ignore next 3 -- bug-checking */
-    if (this.windows.length > 0 && !focused_win) {
+    if (!focused_win && this.windows.some(w => w)) {
       throw new Error(`No focused windows found`);
     }
 
@@ -347,10 +347,10 @@ class MockWindows implements W.Static {
 
   async getCurrent(getInfo?: W.GetInfo): Promise<W.Window> {
     // This is an over-simplification; generally the "current" window is the
-    // one where the tab/UI is
+    // one where the tab/UI is.  There is always a focused window unless no
+    // window is open at all, and then Chrome fails like this:
     const win = this._state.windows.find(w => w?.focused === true);
-    /* c8 ignore next -- bug-checking */
-    if (!win) throw new Error(`There is no focused window`);
+    if (!win) throw new Error(`No current window`);
 
     /* c8 ignore next -- Tab Stash doesn't ever ask for population currently */
     if (getInfo?.populate) return JSON.parse(JSON.stringify(win));
@@ -361,11 +361,15 @@ class MockWindows implements W.Static {
   async getLastFocused(getInfo?: W.GetInfo): Promise<W.Window> {
     throw new Error("Method not implemented.");
   }
+  /* c8 ignore stop */
 
   async getAll(getInfo?: W.GetAllGetInfoType): Promise<W.Window[]> {
-    throw new Error("Method not implemented.");
+    /* c8 ignore next 3 -- not implemented */
+    if (getInfo?.populate || getInfo?.windowTypes) {
+      throw new Error("Method not implemented.");
+    }
+    return this._state.windows.filter(w => w !== undefined).map(only_win);
   }
-  /* c8 ignore stop */
 
   async create(createData?: W.CreateCreateDataType): Promise<W.Window> {
     const notImplemented = (name: keyof W.CreateCreateDataType) => {
@@ -1546,6 +1550,11 @@ class MockTabGroups implements G.Static {
     notSupported("color");
     notSupported("title");
     notSupported("windowId");
+
+    // Like Chrome, which fails this while no window is open at all.
+    if (!this._state.windows.some(w => w)) {
+      throw new Error(`No current window`);
+    }
 
     return JSON.parse(JSON.stringify(Array.from(this._state.groups.values())));
   }

@@ -6,8 +6,8 @@ A port of [Tab Stash](https://github.com/josh-berry/tab-stash) (by Joshua J.
 Berry) from Firefox to Chrome. The port is tested in Chrome 158 and moved to
 Manifest V3.
 
-**Versions.** This fork is numbered from **1.0.0**. It is based on Tab Stash
-**3.5.1** for Firefox.
+**Versions.** This fork is numbered from **1.0.0**; the current version is
+**1.0.1**. It is based on Tab Stash **3.5.1** for Firefox.
 
 The original Firefox version is available on
 [Mozilla Add-Ons](https://addons.mozilla.org/firefox/addon/tab-stash/).
@@ -137,6 +137,17 @@ exists. Most of the unit tests rely on it: they emulate Firefox.
   no such window, and showing the stash failed with "No target window". This
   happens, for example, with a keyboard shortcut set to global. Now the window
   where you clicked, or the last active one, is used.
+- **Chrome with no windows open.** On macOS, Chrome keeps running after its
+  last window is closed, and the background service worker can start then too
+  (when the browser starts, or when an event wakes it up). Chrome then fails
+  `windows.getCurrent()` and even `tabGroups.query({})` with "No current
+  window", so the background couldn't load the list of tabs. Until it
+  restarted, nothing worked, not even the toolbar button in a newly opened
+  window, and the console showed `No current window` and
+  `Uncaught (in promise)`. Now the list loads without windows, and
+  `Alt+Shift+T` set to global opens the stash in a new window. Also fixed a
+  bug in the original: after the focused window was closed, the model kept
+  treating it as the target window.
 - **Keyboard shortcuts** (change them at `chrome://extensions/shortcuts`):
   - `Alt+Shift+S`: same as clicking the icon;
   - `Alt+Shift+T`: open the stash in a tab (new command).
@@ -168,14 +179,16 @@ exists. Most of the unit tests rely on it: they emulate Firefox.
 - **Localization.** Chrome refuses to load an extension whose message names
   contain `$`, so the plural keys were renamed: `tab$one` → `tab__one`.
   Updated `en`, `ru`, [src/util/i18n.ts](src/util/i18n.ts) and
-  `check-i18n.js`.
+  `check-i18n.js`. `check-i18n.js` also skips anything in `_locales` that
+  isn't a folder (such as `.DS_Store` left by Finder).
 - **PNG icons** are rendered by the [render-icon.js](render-icon.js) script
   with the `@resvg/resvg-js` npm package, without external programs.
 - **Fixed a bug in the original:** the deleted items page referred to a
   nonexistent `favicon.svg`.
 - **Tests** for the new behavior of connections to the background
   (`src/util/nanoservice/live.test.ts`) and for the fixes above. The bookmarks
-  test mock now rejects a position past the end of a folder, like Chrome.
+  test mock now rejects a position past the end of a folder, like Chrome, and
+  the tabs and windows mock behaves like Chrome when no window is open.
 
 ### Unchanged from the original
 

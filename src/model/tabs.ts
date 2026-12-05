@@ -295,8 +295,13 @@ export class Model {
       this._event_since_load = false;
       trace("(Re-)loading the model");
 
-      const cur_win = await browser.windows.getCurrent();
-      this.focusedWindow.value = cur_win.id as WindowID;
+      // Chrome can be running without any browser window (on macOS it keeps
+      // running after the last one is closed), and the service worker can
+      // start then (e.g. at browser startup, or woken up by an event).
+      // getCurrent() and tabGroups.query() then fail with "No current
+      // window", which must not stop the model from loading.
+      const cur_win = await browser.windows.getCurrent().catch(() => undefined);
+      this.focusedWindow.value = cur_win?.id as WindowID | undefined;
 
       let tabs = await browser.tabs.query({});
 
@@ -307,7 +312,10 @@ export class Model {
       for (const t of tabs) this.whenTabCreated(t);
 
       if (browser.tabGroups) {
-        const groups = await browser.tabGroups.query({});
+        const groups = await browser.tabGroups.query({}).catch(async e => {
+          if ((await browser.windows.getAll()).length > 0) throw e;
+          return []; // no window, so no groups either
+        });
         for (const g of groups) this.whenTabGroupCreated(g);
       }
 
@@ -838,10 +846,19 @@ export class Model {
     trace("event windowRemoved", winId, win);
     if (!win) return;
 
-    if (this.initialWindow.value === winId) {
+    // These hold either the window or (until we learn about the window) just
+    // its ID.  Either way, don't keep pointing at a window that's gone, or
+    // pages would be opened in it.
+    if (
+      this.initialWindow.value === win ||
+      this.initialWindow.value === winId
+    ) {
       this.initialWindow.value = undefined;
     }
-    if (this.focusedWindow.value === winId) {
+    if (
+      this.focusedWindow.value === win ||
+      this.focusedWindow.value === winId
+    ) {
       this.focusedWindow.value = undefined;
     }
 

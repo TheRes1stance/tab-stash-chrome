@@ -377,6 +377,30 @@ describe("model/tabs", () => {
     ).to.deep.equal([tabs.right_blank.id, tabs.right_doug.id]);
   });
 
+  it("loads and reloads while no window is open", async () => {
+    // On macOS, Chrome keeps running after the last window is closed, and the
+    // service worker may (re)load its model then.
+    for (const w of model.allWindows()) await browser.windows.remove(w.id);
+    await events.nextN(undefined, events.pendingCount());
+
+    // The closed windows (including the focused one) are forgotten...
+    expect(model.allWindows()).to.deep.equal([]);
+    expect(model.focusedWindow.value).to.be.undefined;
+    expect(model.targetWindow.value).to.be.undefined;
+
+    // ...and (re)loading works without any window.
+    await model.reload();
+    expect(model.allWindows()).to.deep.equal([]);
+    expect(model.allTabs()).to.deep.equal([]);
+    expect(model.focusedWindow.value).to.be.undefined;
+    expect(model.targetWindow.value).to.be.undefined;
+
+    const bg = await M.Model.from_browser("background");
+    expect(bg.allWindows()).to.deep.equal([]);
+    expect(bg.focusedWindow.value).to.be.undefined;
+    expect(bg.targetWindow.value).to.be.undefined;
+  });
+
   it("drops tabs in a window when the window is closed", async () => {
     // Initial state validated by the earlier tabs-by-window test
     await browser.windows.remove(windows.right.id);

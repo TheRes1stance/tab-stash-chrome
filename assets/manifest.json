@@ -1,10 +1,11 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
+  "minimum_chrome_version": "127",
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "3.5.1",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA17yTCUgg2t2UPZOp8wMIBunW3qgS6uW/UIubeHBPX3kzJHZeYNCrvlkGSbmQc9qiP4KRnHwoWMeH5IR8lnofuKZv2Wll/exHgPOL7hIpX6Y7iIjWBUxwN5DMpMKeLEN810S9010f1g2WH+efEV8TDVwkiqr0mjRvuEh4D5tV8m+OhBZvbcxDfDmtzhpglgXVXi0neo1dbv+Q+g83KSmU8BZgET3jusWjQYxf6ERi8hxZraHFpewdq4l2HFTHTgdP6gkeVE7dY07/z+2FCXEPTQ4PL5dV+tuw7mWsLIUhj6GavpT7JObzXyyZaBLkB9sC3V4Wj5x6wE6bvRQJIorgZQIDAQAB",
   "description": "__MSG_extensionDescription__",
-  "homepage_url": "https://josh-berry.github.io/tab-stash/",
   "icons": {
     "16": "icons/logo-16.png",
     "32": "icons/logo-32.png",
@@ -13,92 +14,41 @@
     "96": "icons/logo-96.png",
     "128": "icons/logo-128.png"
   },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "tab-stash@condordes.net",
-      "strict_min_version": "150.0"
-    }
-  },
   "permissions": [
-    "sessions",
     "tabs",
-    "tabHide",
     "tabGroups",
     "bookmarks",
     "contextMenus",
-    "browserSettings",
     "storage",
     "unlimitedStorage",
-    "contextualIdentities",
-    "cookies"
+    "alarms",
+    "offscreen"
   ],
-  "content_security_policy": "script-src 'self'; object-src 'self';",
   "background": {
-    "scripts": ["index.js"]
+    "service_worker": "index.js",
+    "type": "module"
   },
-  "browser_action": {
+  "action": {
     "default_title": "__MSG_extensionName__",
     "default_icon": {
-      "16": "icons/light/logo-16.png",
-      "32": "icons/light/logo-32.png",
-      "64": "icons/light/logo-64.png"
-    },
-    "theme_icons": [
-      {
-        "light": "icons/dark/logo.svg",
-        "dark": "icons/light/logo.svg",
-        "size": 16
-      },
-      {
-        "light": "icons/dark/logo.svg",
-        "dark": "icons/light/logo.svg",
-        "size": 32
-      },
-      {
-        "light": "icons/dark/logo.svg",
-        "dark": "icons/light/logo.svg",
-        "size": 64
-      }
-    ],
-    "browser_style": false
-  },
-  "page_action": {
-    "default_title": "__MSG_stashThisTab__",
-    "default_icon": "icons/stash-one.svg",
-    "browser_style": false,
-    "show_matches": ["<all_urls>"]
-  },
-  "sidebar_action": {
-    "default_title": "__MSG_extensionName__",
-    "default_icon": {
-      "16": "icons/logo.svg",
-      "32": "icons/logo.svg",
-      "64": "icons/logo.svg"
-    },
-    "default_panel": "stash-list.html?view=sidebar",
-    "browser_style": false
+      "16": "icons/logo-16.png",
+      "32": "icons/logo-32.png"
+    }
   },
   "options_ui": {
     "page": "options.html",
-    "browser_style": true
+    "open_in_tab": true
   },
   "commands": {
-    "_execute_browser_action": {
+    "_execute_action": {
       "suggested_key": {
-        "default": "Ctrl+Alt+T",
-        "mac": "MacCtrl+Shift+T"
+        "default": "Alt+Shift+S"
       }
     },
-    "_execute_sidebar_action": {
+    "show_stash": {
+      "description": "__MSG_showStashedTabsMenu__",
       "suggested_key": {
-        "default": "Ctrl+Alt+S",
-        "mac": "MacCtrl+Shift+S"
-      }
-    },
-    "_execute_page_action": {
-      "suggested_key": {
-        "default": "Ctrl+Alt+W",
-        "mac": "MacCtrl+Shift+W"
+        "default": "Alt+Shift+T"
       }
     }
   }

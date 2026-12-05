@@ -24,13 +24,6 @@
           {{ $t("copyButton") }}
         </button>
       </nav>
-      <label :class="$style.help">
-        <a
-          href="https://github.com/josh-berry/tab-stash/wiki/Exporting-Tabs-from-Tab-Stash"
-          target="_blank"
-          >{{ $t("aboutFormatsLink") }}</a
-        >
-      </label>
     </form>
 
     <output
@@ -133,10 +126,6 @@ export default defineComponent({
 .dlg form > select,
 .dlg > form > nav {
   min-width: max-content;
-}
-.dlg form > .help {
-  flex-grow: 1;
-  text-align: right;
 }
 
 @media all and (max-width: 20rem) {

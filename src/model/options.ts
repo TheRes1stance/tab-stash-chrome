@@ -13,14 +13,13 @@ import stored_object, {
   aBoolean,
   anEnum,
   aNumber,
-  aString,
   maybeUndef,
   type StoredObject,
 } from "../datastore/stored-object.js";
 import {resolveNamed} from "../util/index.js";
 import {errorLog, UserError} from "../util/oops.js";
 
-export const SHOW_WHAT_OPT = anEnum("sidebar", "tab", "popup", "none");
+export const SHOW_WHAT_OPT = anEnum("sidebar", "tab", "none");
 export const STASH_WHAT_OPT = anEnum("all", "single", "none");
 export type ShowWhatOpt = ReturnType<typeof SHOW_WHAT_OPT>;
 export type StashWhatOpt = ReturnType<typeof STASH_WHAT_OPT>;
@@ -29,9 +28,6 @@ export type Capability = "available" | "disabled" | "not-supported";
 export type SyncModel = StoredObject<typeof SYNC_DEF>;
 export type SyncState = SyncModel["state"];
 export const SYNC_DEF = {
-  // Should we show advanced settings to the user?
-  meta_show_advanced: {default: false, is: aBoolean},
-
   // When the user stashes from the context menu or address bar button, do we
   // show the "sidebar", "tab", or "none" (of the above)?
   open_stash_in: {
@@ -80,14 +76,16 @@ export const SYNC_DEF = {
   // menu).  By default, pinned tabs are excluded from stashing.
   stash_include_pinned: {default: false, is: aBoolean},
 
-  // Where we should put the tabs we are restoring from a tab group (by default)
+  // Where we should put the tabs we are restoring from a stashed group (holding
+  // Shift does the other thing):
   // - tab-groups - Create a new tab group to hold the tabs
   // - target-window - Place tabs directly in the target window
   //
-  // If undefined, the user hasn't made a choice yet and we need to ask them.
+  // (Upstream had no default and asked the first time a group was restored;
+  // until then neither choice showed as selected in the settings.)
   restore_folders_into: {
-    default: undefined,
-    is: maybeUndef(anEnum("tab-groups", "target-window")),
+    default: "target-window",
+    is: anEnum("tab-groups", "target-window"),
   },
 
   // If we're stashing to a "recent" unnamed folder, how recent is "recent"?
@@ -102,18 +100,15 @@ export const SYNC_DEF = {
 export type LocalModel = StoredObject<typeof LOCAL_DEF>;
 export type LocalState = LocalModel["state"];
 export const LOCAL_DEF = {
-  // What's the last version number at which we showed the user an update
-  // notification?  "undefined" = either a new install, or an upgrade from
-  // an older version which didn't have this option.
-  last_notified_version: {
-    default: undefined,
-    is: maybeUndef(aString),
-  },
+  // (last_notified_version, used upstream for the "What's New" page and
+  // update notifications, was removed along with them in this fork.)
 
   // What should we do with a tab once it's been stashed?  'hide' it,
-  // 'hide_discard' it or 'close' it?
+  // 'hide_discard' it or 'close' it?  (Upstream defaults to 'hide'.  Chrome
+  // can't hide tabs, so it closes them whatever this says; the default here
+  // says so too, and the option isn't shown in the settings.)
   after_stashing_tab: {
-    default: "hide",
+    default: "close",
     is: anEnum("hide", "hide_discard", "close"),
   },
 
@@ -217,12 +212,8 @@ export class Model {
   canBrowserActionStash(what: StashWhatOpt): boolean {
     const browserActionShow = this.sync.state.browser_action_show;
 
-    switch (what) {
-      case "none":
-        return browserActionShow !== "none";
-      default:
-        return browserActionShow !== "popup";
-    }
+    // The button has to do *something*.
+    return what !== "none" || browserActionShow !== "none";
   }
 
   /** Based on the current settings, what UIs can the browser show? */
@@ -231,14 +222,8 @@ export class Model {
 
     const browserActionStash = this.sync.state.browser_action_stash;
 
-    switch (what) {
-      case "none":
-        return browserActionStash !== "none";
-      case "popup":
-        return browserActionStash === "none";
-      default:
-        return true;
-    }
+    // The button has to do *something*.
+    return what !== "none" || browserActionStash !== "none";
   }
 
   private _now = ref(Date.now());

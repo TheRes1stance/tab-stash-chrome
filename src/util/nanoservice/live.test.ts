@@ -488,6 +488,48 @@ describe("util/nanoservice", function () {
       }
     });
 
+    it("holds early connections and their messages until the service is registered", async () => {
+      M.listenEarly();
+
+      const port = M.connect("test");
+      const p = port.request(17);
+      await events.next("browser.runtime.onConnect");
+      // The request arrives before the service exists, and is held
+      await events.next("browser.runtime.onMessage");
+
+      let connected = 0;
+      M.listen("test", {
+        onConnect() {
+          ++connected;
+        },
+        async onRequest(sender, msg: number) {
+          return msg + 2;
+        },
+      });
+      expect(connected).to.equal(1);
+
+      // The held request is answered once the service is registered
+      await events.next("browser.runtime.onMessage");
+      expect(await p).to.equal(19);
+    });
+
+    it("drops early connections which disconnect before the service is registered", async () => {
+      M.listenEarly();
+
+      M.connect("test").disconnect();
+      await events.next("browser.runtime.onConnect");
+      await events.next("browser.runtime.onDisconnect");
+
+      let connected = 0;
+      M.listen("test", {
+        /* c8 ignore next 3 */
+        onConnect() {
+          ++connected;
+        },
+      });
+      expect(connected).to.equal(0);
+    });
+
     it("responds to parallel requests", async () => {
       M.listen("test", {
         async onRequest(sender, msg: number) {

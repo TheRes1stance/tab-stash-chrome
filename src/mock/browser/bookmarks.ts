@@ -133,6 +133,12 @@ class MockBookmarks implements BM.Static {
     const parent = this._getFolder(parentId);
 
     const index = bookmark.index ?? parent.children.length;
+    // Like Chrome (unlike Firefox, which silently appends), reject indexes past
+    // the end of the folder.
+    /* c8 ignore next 3 -- bug-checking */
+    if (index < 0 || index > parent.children.length) {
+      throw new Error(`Index out of bounds.`);
+    }
     /* c8 ignore next 5 -- bug-checking */
 
     // Allow for the creation of "corrupt" bookmarks folders by specifying

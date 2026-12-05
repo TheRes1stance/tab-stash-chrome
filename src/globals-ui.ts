@@ -31,7 +31,7 @@ const the = {
   model: undefined! as M.Model,
 
   /** The UI form factor. */
-  view: "tab" as "tab" | "popup" | "sidebar",
+  view: "tab" as "tab" | "sidebar",
 
   /** Flags to enable/disable debug tracing. */
   tracersEnabled: tracersEnabled,
@@ -45,10 +45,9 @@ export async function initTheGlobals() {
 
   // Figure out which form factor we're running in.
   switch (the.searchParams.get("view")) {
-    case "popup":
     case "sidebar":
     case "tab":
-      the.view = the.searchParams.get("view") as "tab" | "popup" | "sidebar";
+      the.view = the.searchParams.get("view") as "tab" | "sidebar";
       break;
   }
 

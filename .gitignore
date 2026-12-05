@@ -1,15 +1,6 @@
-# Large image files for the AMO listing
-marketing
-
-# Website
-#docs/.bundle
-docs/_site
-docs/vendor
-
 # Generated during build
 node_modules
 dist
-dist-chrome
 coverage
 
 # Release engineering
@@ -17,9 +8,9 @@ releases/tab-stash-src-*
 releases/tab-stash-*.zip
 releases/tab-stash-src-*.tar.gz
 
-# Data related to issues on GitHub
-issues
-
 # Untouched upstream Firefox version, kept for reference only
 tab-stash-firefox/
 .DS_Store
+
+# Ready-to-install builds (make build)
+build/

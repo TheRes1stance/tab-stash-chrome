@@ -20,9 +20,15 @@ export default class Service<K extends Proto.Key, V extends Proto.Value>
     store_name: string,
   ): Promise<Service<K, V>> {
     // Magical incantation to make sure the browser doesn't spontaneously
-    // delete our store.
-    if (!(await navigator.storage.persisted())) {
-      await navigator.storage.persist();
+    // delete our store.  StorageManager.persist() only exists in windows, not
+    // in workers (e.g. Chrome's MV3 background service worker); there, the
+    // "unlimitedStorage" permission already keeps our data from being evicted.
+    const storage = navigator.storage;
+    if (
+      typeof storage?.persist === "function" &&
+      !(await storage.persisted())
+    ) {
+      await storage.persist();
     }
 
     return new Service(

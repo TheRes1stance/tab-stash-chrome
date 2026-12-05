@@ -12,6 +12,25 @@ import {
 import * as M from "./tabs.js";
 
 describe("model/tabs", () => {
+  describe("withoutUndefined()", () => {
+    it("drops undefined properties but keeps other falsy values", () => {
+      const res = M.withoutUndefined({
+        url: "https://example.com/",
+        cookieStoreId: undefined,
+        pinned: false,
+        index: 0,
+        title: "",
+      });
+      expect(res).to.deep.equal({
+        url: "https://example.com/",
+        pinned: false,
+        index: 0,
+        title: "",
+      });
+      expect("cookieStoreId" in res).to.be.false;
+    });
+  });
+
   let windows: TabFixture["windows"];
   let groups: TabFixture["groups"];
   let tabs: TabFixture["tabs"];

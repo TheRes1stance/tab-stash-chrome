@@ -1,5 +1,5 @@
 <template>
-  <main :class="{'show-advanced': sync.meta_show_advanced}">
+  <main>
     <transition-group
       tag="aside"
       class="notification-overlay"
@@ -8,17 +8,6 @@
     >
       <OopsNotification key="oops" v-if="showCrashReport" />
     </transition-group>
-
-    <section class="advanced show-advanced">
-      <label for="meta_show_advanced">
-        <input
-          type="checkbox"
-          id="meta_show_advanced"
-          v-model="sync.meta_show_advanced"
-        />
-        {{ $t("showAdvancedSettings") }}
-      </label>
-    </section>
 
     <section>
       <button
@@ -38,46 +27,17 @@
       <ul>
         <li>
           <select id="browser_action_stash" v-model="sync.browser_action_stash">
-            <option :disabled="!model.canBrowserActionStash('all')" value="all">
-              {{ $t("stashAllTabs") }}
-            </option>
-            <option
-              :disabled="!model.canBrowserActionStash('single')"
-              value="single"
-            >
-              {{ $t("stashActiveTab") }}
-            </option>
-            <option
-              :disabled="!model.canBrowserActionStash('none')"
-              value="none"
-            >
-              {{ $t("dontStashTabs") }}
-            </option>
+            <option value="all">{{ $t("stashAllTabs") }}</option>
+            <option value="single">{{ $t("stashActiveTab") }}</option>
+            <option value="none">{{ $t("dontStashTabs") }}</option>
           </select>
           {{ $t("and") }}
           <select id="browser_action_show" v-model="sync.browser_action_show">
-            <option
-              v-if="model.hasSidebar()"
-              :disabled="!model.canBrowserActionShow('sidebar')"
-              value="sidebar"
-            >
+            <option v-if="model.hasSidebar()" value="sidebar">
               {{ $t("showInSidebar") }}
             </option>
-            <option :disabled="!model.canBrowserActionShow('tab')" value="tab">
-              {{ $t("showInTab") }}
-            </option>
-            <option
-              :disabled="!model.canBrowserActionShow('popup')"
-              value="popup"
-            >
-              {{ $t("showInPopup") }}
-            </option>
-            <option
-              :disabled="!model.canBrowserActionShow('none')"
-              value="none"
-            >
-              {{ $t("dontShowStash") }}
-            </option>
+            <option value="tab">{{ $t("showInTab") }}</option>
+            <option value="none">{{ $t("dontShowStash") }}</option>
           </select>
         </li>
       </ul>
@@ -141,7 +101,7 @@
       </ul>
     </section>
 
-    <section class="advanced">
+    <section>
       <label>{{ $t("whenStashingSingleTab") }}</label>
       <ul>
         <li>
@@ -251,181 +211,6 @@
 
     <hr />
 
-    <h4>{{ $t("tabMemoryTitle") }}</h4>
-
-    <section>
-      <label>{{ $t("onceTabStashed") }}</label>
-      <ul>
-        <li>
-          <label
-            for="after_stashing_tab_hide"
-            :title="$t('afterStashingTabHideTitle')"
-          >
-            <input
-              type="radio"
-              name="after_stashing_tab"
-              id="after_stashing_tab_hide"
-              v-model="local.after_stashing_tab"
-              value="hide"
-            />
-            {{ $t("hideKeepLoaded") }}
-          </label>
-          <ul :class="{disabled: local.after_stashing_tab !== 'hide'}">
-            <li>
-              <label
-                for="autodiscard_hidden_tabs"
-                :title="$t('autoDiscardHiddenTitle')"
-              >
-                <input
-                  type="checkbox"
-                  name="autodiscard_hidden_tabs"
-                  id="autodiscard_hidden_tabs"
-                  :disabled="local.after_stashing_tab !== 'hide'"
-                  v-model="local.autodiscard_hidden_tabs"
-                />
-                {{ $t("autoUnloadHidden") }}
-              </label>
-            </li>
-            <li>
-              <ul
-                :class="{
-                  advanced: true,
-                  disabled:
-                    local.after_stashing_tab !== 'hide' ||
-                    !local.autodiscard_hidden_tabs,
-                }"
-              >
-                <li>
-                  <label for="autodiscard_interval_min">
-                    {{ $t("checkHiddenEvery") }}
-                    <input
-                      type="number"
-                      id="autodiscard_interval_min"
-                      :disabled="
-                        local.after_stashing_tab !== 'hide' ||
-                        !local.autodiscard_hidden_tabs
-                      "
-                      v-model="local.autodiscard_interval_min"
-                      min="1"
-                    />
-                    {{ $t("minutes") }}
-                  </label>
-                </li>
-                <li>
-                  <label for="autodiscard_min_keep_tabs">
-                    {{ $t("keepAtLeast") }}
-                    <input
-                      type="number"
-                      id="autodiscard_min_keep_tabs"
-                      :disabled="
-                        local.after_stashing_tab !== 'hide' ||
-                        !local.autodiscard_hidden_tabs
-                      "
-                      v-model="local.autodiscard_min_keep_tabs"
-                      min="0"
-                    />
-                    {{ $t("hiddenVisibleLoaded") }}
-                  </label>
-                </li>
-                <li>
-                  <label for="autodiscard_target_age_min">
-                    {{ $t("keepOldestLoaded") }}
-                    <input
-                      type="number"
-                      id="autodiscard_target_age_min"
-                      :disabled="
-                        local.after_stashing_tab !== 'hide' ||
-                        !local.autodiscard_hidden_tabs
-                      "
-                      v-model="local.autodiscard_target_age_min"
-                      min="1"
-                    />
-                    {{ $t("minutesBut") }}
-                  </label>
-                </li>
-                <li>
-                  <label for="autodiscard_target_tab_count">
-                    {{ $t("unloadMoreAggressively") }}
-                    <input
-                      type="number"
-                      id="autodiscard_target_tab_count"
-                      :disabled="
-                        local.after_stashing_tab !== 'hide' ||
-                        !local.autodiscard_hidden_tabs
-                      "
-                      v-model="local.autodiscard_target_tab_count"
-                      :min="local.autodiscard_min_keep_tabs"
-                    />
-                    {{ $t("tabsLoaded") }}
-                  </label>
-                </li>
-              </ul>
-            </li>
-          </ul>
-        </li>
-        <li>
-          <label
-            for="after_stashing_tab_hide_discard"
-            :title="$t('afterStashingTabHideDiscardTitle')"
-          >
-            <input
-              type="radio"
-              name="after_stashing_tab"
-              id="after_stashing_tab_hide_discard"
-              v-model="local.after_stashing_tab"
-              value="hide_discard"
-            />
-            {{ $t("hideImmediatelyUnload") }}
-          </label>
-        </li>
-        <li>
-          <label
-            for="after_stashing_tab_close"
-            :title="$t('afterStashingTabCloseTitle')"
-          >
-            <input
-              type="radio"
-              name="after_stashing_tab"
-              id="after_stashing_tab_close"
-              v-model="local.after_stashing_tab"
-              value="close"
-            />
-            {{ $t("closeTabImmediately") }}
-          </label>
-        </li>
-      </ul>
-    </section>
-
-    <section>
-      <label>{{ $t("whenOpeningFromStash") }}</label>
-      <ul>
-        <li>
-          <label for="load_tabs_on_restore_immediately">
-            <input
-              type="radio"
-              id="load_tabs_on_restore_immediately"
-              v-model="local.load_tabs_on_restore"
-              value="immediately"
-            />
-            {{ $t("loadImmediately") }}
-          </label>
-        </li>
-        <li>
-          <label for="load_tabs_on_restore_lazily">
-            <input
-              type="radio"
-              id="load_tabs_on_restore_lazily"
-              v-model="local.load_tabs_on_restore"
-              value="lazily"
-            />
-            {{ $t("loadLazily") }}
-          </label>
-        </li>
-      </ul>
-    </section>
-
-    <hr />
-
     <h4>{{ $t("confirmationsTitle") }}</h4>
 
     <section>
@@ -440,25 +225,6 @@
         </label>
       </li>
     </section>
-
-    <!--
-    <hr v-if="sync.meta_show_advanced" />
-
-    <section class="advanced">
-      <h4>{{ $t("experimentalFeaturesTitle") }}</h4>
-
-      <p>
-        <em
-          ><b>{{ $t("warningLabel") }}</b>
-          {{ $t("experimentalFeaturesWarning") }}</em
-        >
-      </p>
-
-      <p>
-        <em>{{ $t("experimentalFeaturesFeedback") }}</em>
-      </p>
-    </section>
-    -->
   </main>
 </template>
 
@@ -475,7 +241,6 @@ import {required, $t} from "../util/index.js";
 import {logErrorsFrom} from "../util/oops.js";
 
 import OopsNotification from "../components/oops-notification.vue";
-import FeatureFlag from "./feature-flag.vue";
 
 function prop<
   M extends Options.SyncModel | Options.LocalModel,
@@ -508,7 +273,7 @@ function options(model: Options.Model): {
 }
 
 export default defineComponent({
-  components: {FeatureFlag, OopsNotification},
+  components: {OopsNotification},
 
   props: {
     model: required(Object as PropType<Options.Model>),
@@ -524,40 +289,28 @@ export default defineComponent({
     },
   },
 
+  // The toolbar button has to do *something*, so if the user turns off both
+  // stashing and showing the stash, turn the other one back on.  (Upstream
+  // disabled the conflicting choice instead, which left users wondering why
+  // e.g. "Don't stash any tabs" couldn't be selected.)
   watch: {
-    browser_action_show(val: Options.ShowWhatOpt) {
-      switch (val) {
-        case "popup":
-          logErrorsFrom(() =>
-            this.model.sync.set({browser_action_stash: "none"}),
-          );
-          break;
-        case "none":
-          if (this.model.sync.state.browser_action_stash === "none") {
-            logErrorsFrom(() =>
-              this.model.sync.set({browser_action_stash: "single"}),
-            );
-          }
-          break;
+    "sync.browser_action_stash"(val: Options.StashWhatOpt) {
+      if (
+        val === "none" &&
+        this.model.sync.state.browser_action_show === "none"
+      ) {
+        logErrorsFrom(() => this.model.sync.set({browser_action_show: "tab"}));
       }
     },
 
-    browser_action_stash(val: Options.StashWhatOpt) {
-      switch (val) {
-        case "none":
-          if (this.model.sync.state.browser_action_show === "none") {
-            logErrorsFrom(() =>
-              this.model.sync.set({browser_action_show: "tab"}),
-            );
-          }
-          break;
-        default:
-          if (this.model.sync.state.browser_action_show === "popup") {
-            logErrorsFrom(() =>
-              this.model.sync.set({browser_action_show: "tab"}),
-            );
-          }
-          break;
+    "sync.browser_action_show"(val: Options.ShowWhatOpt) {
+      if (
+        val === "none" &&
+        this.model.sync.state.browser_action_stash === "none"
+      ) {
+        logErrorsFrom(() =>
+          this.model.sync.set({browser_action_stash: "single"}),
+        );
       }
     },
   },

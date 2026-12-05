@@ -2,6 +2,6 @@
   "all": true,
   "skip-full": true,
   "include": ["src/**"],
-  "exclude": ["assets", "dist", "docs", "node_modules"],
+  "exclude": ["assets", "dist", "node_modules"],
   "reporter": ["lcov", "text", "html"]
 }

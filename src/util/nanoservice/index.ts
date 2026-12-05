@@ -13,10 +13,23 @@ export function listen<S extends Send, R extends Send>(
   Live.registry.register(name, svc as unknown as NanoService<Send, Send>);
 }
 
+/** Start accepting connections immediately, holding them until the
+ * corresponding service is registered with listen().  Must be called
+ * synchronously at service-worker startup (see SvcRegistry.listenEarly()). */
+export function listenEarly() {
+  Live.registry.listenEarly();
+}
+
+/** A reasonable keepalive interval for connect(): how often clients ping the
+ * service, to keep the (Chrome MV3) background service worker alive while a
+ * client is connected.  Chrome stops idle workers after 30 seconds. */
+export const KEEPALIVE_MS = 20000;
+
 export function connect<S extends Send, R extends Send>(
   name: string,
+  options?: {keepaliveMs?: number},
 ): NanoPort<S, R> {
-  return Live.Port.connect(name);
+  return Live.Port.connect(name, options);
 }
 
 export interface NanoService<C extends Send, S extends Send> {

@@ -95,9 +95,6 @@ const trace = trace_fn("bookmarks");
  * in capitalization). */
 const STASH_ROOT = "Tab Stash";
 
-const ROOT_FOLDER_HELP =
-  "https://github.com/josh-berry/tab-stash/wiki/Tabs-Gone-Missing-%E2%80%90-Problems-Locating-the-Tab-Stash-Bookmark-Folder";
-
 /** A Vue model for the state of the browser bookmark tree.
  *
  * Similar to `tabs.ts`, this model follows the WebExtension conventions, with
@@ -129,7 +126,7 @@ export class Model {
 
   /** If set, there is more than one candidate stash root, and it's not clear
    * which one to use.  The contents of the warning are an error to show the
-   * user and a function to direct them to more information. */
+   * user and a function which opens the bookmark manager so they can fix it. */
   readonly stash_root_warning: Ref<
     {text: string; help: () => void} | undefined
   > = ref();
@@ -457,8 +454,22 @@ export class Model {
   //
 
   /** Creates a bookmark and waits for the model to reflect the creation.
-   * Returns the bookmark node in the model. */
+   * Returns the bookmark node in the model.  (As with move(), you can pass an
+   * index `>=` the length of the parent folder's children to create the
+   * bookmark at the end of the folder.) */
   async create(bm: browser.Bookmarks.CreateDetails): Promise<Node> {
+    // Firefox treats an out-of-range index as "at the end", but Chrome throws
+    // "Index out of bounds.", so clamp it based on what the model knows.
+    if (bm.index !== undefined && bm.parentId !== undefined) {
+      const parent = this.node(bm.parentId);
+      if (parent && "children" in parent) {
+        bm = {
+          ...bm,
+          index: Math.min(parent.children.length, Math.max(0, bm.index)),
+        };
+      }
+    }
+
     const ret = await browser.bookmarks.create(bm);
     return await shortPoll(() => {
       const bm = this.by_id.get(ret.id as NodeID);
@@ -843,8 +854,14 @@ export class Model {
       trace("_findRoots", "found multiple stash_root candidates");
       this.stash_root_warning.value = {
         text: $t("multipleStashRootsWarning", this.stash_root_name),
+        // Upstream linked to its wiki here; instead, show the user the
+        // folders in question in Chrome's bookmark manager.
         /* istanbul ignore next */
-        help: () => browser.tabs.create({active: true, url: ROOT_FOLDER_HELP}),
+        help: () =>
+          browser.tabs.create({
+            active: true,
+            url: `chrome://bookmarks/?q=${encodeURIComponent(this.stash_root_name)}`,
+          }),
       };
     } else if (this.stash_root_warning.value !== undefined) {
       trace("_findRoots", "found single stash_root candidate");

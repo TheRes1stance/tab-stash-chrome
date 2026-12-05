@@ -42,13 +42,13 @@ export function $ts(
         ? "one"
         : "other";
 
-    const val = browser.i18n.getMessage(`${keyBase}$${category}`, [
-      n.toString(),
-      ...substitutions,
-    ]);
+    // Plural keys are "<keyBase>__<category>"; Chrome only allows
+    // [A-Za-z0-9_@] in message names, so we can't use "$" as the separator.
+    const key = `${keyBase}__${category}`;
+    const val = browser.i18n.getMessage(key, [n.toString(), ...substitutions]);
 
     if (val) return val;
-    else console.warn(`Missing translation for key: ${keyBase}$${category}`);
+    else console.warn(`Missing translation for key: ${key}`);
   } catch (e) {
     console.warn(e);
   }

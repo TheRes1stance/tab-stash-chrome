@@ -8,9 +8,6 @@
   "stashThisTab": {
     "message": "Stash this tab"
   },
-  "showAdvancedSettings": {
-    "message": "Show advanced settings"
-  },
   "stopHidingCrashReports": {
     "message": "Stop Hiding Crash Reports"
   },
@@ -38,14 +35,11 @@
   "showInTab": {
     "message": "show the stash in a tab"
   },
-  "showInPopup": {
-    "message": "show the stash in a popup"
-  },
   "dontShowStash": {
     "message": "don't show the stash"
   },
   "whenStashingFromMenu": {
-    "message": "When stashing tabs from the context menu or address bar:"
+    "message": "When stashing tabs from the context menu:"
   },
   "showStashInSidebar": {
     "message": "Show the stash in the sidebar"
@@ -131,83 +125,11 @@
   "days": {
     "message": "days"
   },
-  "tabMemoryTitle": {
-    "message": "Tab and Memory Management (This Browser)"
-  },
-  "onceTabStashed": {
-    "message": "Once a tab has been stashed:"
-  },
-  "afterStashingTabHideTitle": {
-    "message": "Hidden tabs that are still loaded can be restored instantly. They also preserve anything you had entered into the tab and its history (e.g. Back button)."
-  },
-  "hideKeepLoaded": {
-    "message": "Hide the tab and keep it loaded in the background"
-  },
-  "autoDiscardHiddenTitle": {
-    "message": "Monitors the total number of tabs in your browser, and if you have a lot of tabs open, unloads hidden tabs that haven't been used recently. This option significantly reduces memory usage and is recommended for most users."
-  },
-  "autoUnloadHidden": {
-    "message": "Automatically unload hidden tabs that haven't been used in a while"
-  },
-  "checkHiddenEvery": {
-    "message": "Check for old hidden tabs every"
-  },
-  "keepAtLeast": {
-    "message": "Keep at least"
-  },
-  "hiddenVisibleLoaded": {
-    "message": "hidden and visible tabs loaded at all times"
-  },
-  "keepOldestLoaded": {
-    "message": "Keep the oldest tabs loaded for at least"
-  },
-  "minutesBut": {
-    "message": "minutes, but..."
-  },
-  "unloadMoreAggressively": {
-    "message": "...unload tabs more aggressively if there are more than"
-  },
-  "tabsLoaded": {
-    "message": "tabs loaded"
-  },
-  "afterStashingTabHideDiscardTitle": {
-    "message": "Hidden tabs that are unloaded can be restored very quickly, and usually without a network connection. They also preserve browsing history (e.g. Back button). However, depending on the website, you may lose anything you had entered into the tab that isn't already saved. Uses less memory."
-  },
-  "hideImmediatelyUnload": {
-    "message": "Hide the tab and immediately unload it"
-  },
-  "afterStashingTabCloseTitle": {
-    "message": "Uses the least amount of memory and takes the longest to restore, because tab contents may need to be fetched over the network. This option will cause the browser to forget anything you had entered into the tab, as well as the tab's browsing history (e.g. Back button)."
-  },
-  "closeTabImmediately": {
-    "message": "Close the tab immediately"
-  },
-  "whenOpeningFromStash": {
-    "message": "When opening tabs from the stash:"
-  },
-  "loadImmediately": {
-    "message": "Load all opened tabs immediately"
-  },
-  "loadLazily": {
-    "message": "Wait for a tab to be selected before loading it"
-  },
   "confirmationsTitle": {
     "message": "Confirmations (This Browser)"
   },
   "confirmCloseTabs": {
     "message": "Confirm when closing a lot of open tabs"
-  },
-  "experimentalFeaturesTitle": {
-    "message": "Experimental Features"
-  },
-  "experimentalFeaturesWarning": {
-    "message": "WARNING: Turning on experimental features may break Tab Stash or cause data loss! They are \"experimental\" because they are still in development and/or there may be known issues. Experimental features may change significantly or be removed entirely in future versions."
-  },
-  "experimentalFeaturesFeedback": {
-    "message": "To provide feedback or report a problem with a feature, leave a comment on the issue linked in [brackets] below."
-  },
-  "warningLabel": {
-    "message": "WARNING:"
   },
   "optionsMenu": {
     "message": "Options..."
@@ -224,35 +146,8 @@
   "fetchMissingIconsMenu": {
     "message": "Fetch Missing Icons"
   },
-  "tipsAndTricksMenu": {
-    "message": "Tips and Tricks"
-  },
-  "wikiMenu": {
-    "message": "Wiki"
-  },
-  "helpAndSupportMenu": {
-    "message": "Help and Support"
-  },
-  "whatsNewMenu": {
-    "message": "What's New?"
-  },
-  "sponsorMenu": {
-    "message": "Sponsor"
-  },
-  "showStashedTabsInTabTitle": {
-    "message": "Show stashed tabs in a tab"
-  },
   "hideAllTabsTitle": {
     "message": "Hide all tabs so only group names are showing"
-  },
-  "whatsNewFooter": {
-    "message": "What's New"
-  },
-  "whatsNewNotification": {
-    "message": "Tab Stash $1 now supports Firefox's native tab groups. See what else is new!"
-  },
-  "whatsNewNotificationFixes": {
-    "message": "Tab Stash $1 improves stability and/or performance. See what's new!"
   },
   "deletedItemUndo": {
     "message": "Deleted \"$1\". Undo?"
@@ -260,22 +155,22 @@
   "deletedItemsShow": {
     "message": "Deleted $1 items. Show what was deleted?"
   },
-  "group$one": {
+  "group__one": {
     "message": "$1 group"
   },
-  "group$other": {
+  "group__other": {
     "message": "$1 groups"
   },
-  "tab$one": {
+  "tab__one": {
     "message": "$1 tab"
   },
-  "tab$other": {
+  "tab__other": {
     "message": "$1 tabs"
   },
-  "stashed_tab$one": {
+  "stashed_tab__one": {
     "message": "$1 stashed tab"
   },
-  "stashed_tab$other": {
+  "stashed_tab__other": {
     "message": "$1 stashed tabs"
   },
   "search_placeholder_fmt": {
@@ -290,16 +185,16 @@
   "fetchingIconsPage": {
     "message": "Fetching icons for each page..."
   },
-  "group_dative$one": {
+  "group_dative__one": {
     "message": "$1 group"
   },
-  "group_dative$other": {
+  "group_dative__other": {
     "message": "$1 groups"
   },
-  "tab_dative$one": {
+  "tab_dative__one": {
     "message": "$1 tab"
   },
-  "tab_dative$other": {
+  "tab_dative__other": {
     "message": "$1 tabs"
   },
   "openTabsTitle": {
@@ -308,16 +203,16 @@
   "unstashedTabsTitle": {
     "message": "Unstashed Tabs"
   },
-  "open_tabs$one": {
+  "open_tabs__one": {
     "message": "$1 open tab"
   },
-  "open_tabs$other": {
+  "open_tabs__other": {
     "message": "$1 open tabs"
   },
-  "unstashed_tabs$one": {
+  "unstashed_tabs__one": {
     "message": "$1 unstashed tab"
   },
-  "unstashed_tabs$other": {
+  "unstashed_tabs__other": {
     "message": "$1 unstashed tabs"
   },
   "hideTabsForGroup": {
@@ -374,37 +269,37 @@
   "closeHiddenTabsMenu": {
     "message": "Close Hidden Tabs"
   },
-  "moveItemsToNewGroup$one": {
+  "moveItemsToNewGroup__one": {
     "message": "Move $1 item to a new group (hold $2 to copy)"
   },
-  "moveItemsToNewGroup$other": {
+  "moveItemsToNewGroup__other": {
     "message": "Move $1 items to a new group (hold $2 to copy)"
   },
-  "openSelectedItems$one": {
+  "openSelectedItems__one": {
     "message": "Open $1 item"
   },
-  "openSelectedItems$other": {
+  "openSelectedItems__other": {
     "message": "Open $1 items"
   },
-  "unstashSelectedItems$one": {
+  "unstashSelectedItems__one": {
     "message": "Unstash $1 item"
   },
-  "unstashSelectedItems$other": {
+  "unstashSelectedItems__other": {
     "message": "Unstash $1 items"
   },
-  "closeTabsConfirm$one": {
+  "closeTabsConfirm__one": {
     "message": "Close $1 tab"
   },
-  "closeTabsConfirm$other": {
+  "closeTabsConfirm__other": {
     "message": "Close $1 tabs"
   },
   "cancelButton": {
     "message": "Cancel"
   },
-  "closeTabsWarn$one": {
+  "closeTabsWarn__one": {
     "message": "You're about to close $1 tab at once."
   },
-  "closeTabsWarn$other": {
+  "closeTabsWarn__other": {
     "message": "You're about to close $1 tabs at once."
   },
   "closeTabsIrreversible": {
@@ -491,10 +386,10 @@
   "folder_tooltip_fmt": {
     "message": "$1\n$2, $3 ($4 open, $5 unloaded, $6 hidden)"
   },
-  "child_group$one": {
+  "child_group__one": {
     "message": "$1 group"
   },
-  "child_group$other": {
+  "child_group__other": {
     "message": "$1 groups"
   },
   "copiedNotification": {
@@ -556,9 +451,6 @@
   },
   "copyButton": {
     "message": "Copy"
-  },
-  "aboutFormatsLink": {
-    "message": "About Formats..."
   },
   "backToTabStashTooltip": {
     "message": "Back to Tab Stash"
@@ -626,10 +518,10 @@
   "openSelectedButton": {
     "message": "Open"
   },
-  "openSelectedIntoTabGroupTooltip$one": {
+  "openSelectedIntoTabGroupTooltip__one": {
     "message": "Open $1 selected item into this tab group"
   },
-  "openSelectedIntoTabGroupTooltip$other": {
+  "openSelectedIntoTabGroupTooltip__other": {
     "message": "Open $1 selected items into this tab group"
   },
   "unstashSelectedTooltip": {
@@ -638,10 +530,10 @@
   "unstashSelectedButton": {
     "message": "Unstash"
   },
-  "unstashSelectedIntoTabGroupTooltip$one": {
+  "unstashSelectedIntoTabGroupTooltip__one": {
     "message": "Unstash $1 selected item into this tab group"
   },
-  "unstashSelectedIntoTabGroupTooltip$other": {
+  "unstashSelectedIntoTabGroupTooltip__other": {
     "message": "Unstash $1 selected items into this tab group"
   },
   "exportSelectedTooltip": {
@@ -671,9 +563,6 @@
   "moveToFolderTooltip": {
     "message": "Move to \"$1\" (hold $2 to copy)"
   },
-  "whatsNewTitle": {
-    "message": "What's New in Tab Stash"
-  },
   "welcomeTitle": {
     "message": "Welcome to Tab Stash!"
   },
@@ -688,9 +577,6 @@
   },
   "setupSaveActive": {
     "message": "Save the active tab to the stash"
-  },
-  "setupCantShowPopupNote": {
-    "message": "You can't show the popup and save tabs at the same time."
   },
   "setupDontSaveAnything": {
     "message": "Don't save anything to the stash"
@@ -707,12 +593,6 @@
   "setupShowTab": {
     "message": "Show my stashed tabs in a tab"
   },
-  "setupShowPopup": {
-    "message": "Show my stashed tabs in a popup"
-  },
-  "setupPopupNote": {
-    "message": "To use the popup, choose \"Don't save anything to the stash\""
-  },
   "setupDontShowAnything": {
     "message": "Don't show me anything"
   },
@@ -720,7 +600,7 @@
     "message": "Choose a different \"Save...\" option to enable this"
   },
   "setupAddressBarContextStash": {
-    "message": "If you stash a tab using the address bar or context menu, what do you want to see?"
+    "message": "If you stash a tab using the context menu, what do you want to see?"
   },
   "setupAllSetNote": {
     "message": "You're all set! You can close this tab."
@@ -743,23 +623,11 @@
   "crashRecoverMsg": {
     "message": "Oops! Something went wrong. Tab Stash will try to recover automatically."
   },
-  "crashGetHelpSummary": {
-    "message": "Get Help With This Crash"
+  "crashDetailsSummary": {
+    "message": "Crash Details"
   },
-  "crashOptionsHelp": {
-    "message": "Here are a few options that might help. Crash details are shown below for easy reference—they will be cleared once you close this notification."
-  },
-  "crashShowTroubleshootingBtn": {
-    "message": "Show Troubleshooting Guide"
-  },
-  "crashSearchGitHubBtn": {
-    "message": "Search for Similar Issues"
-  },
-  "crashReportWarnTooltip": {
-    "message": "Please search for similar issues before reporting a crash, to be sure you're not about to report a duplicate."
-  },
-  "crashReportBtn": {
-    "message": "Report Crash"
+  "crashDetailsHelp": {
+    "message": "Details about what went wrong. They will be cleared once you close this notification."
   },
   "crashBrowserLabel": {
     "message": "Browser:"
@@ -809,10 +677,10 @@
   "close": {
     "message": "Close"
   },
-  "openSelectedIntoNewTabGroupTooltip$one": {
+  "openSelectedIntoNewTabGroupTooltip__one": {
     "message": "Open $1 selected item into a new tab group (hold $2 to copy)"
   },
-  "openSelectedIntoNewTabGroupTooltip$other": {
+  "openSelectedIntoNewTabGroupTooltip__other": {
     "message": "Open $1 selected items into a new tab group (hold $2 to copy)"
   },
   "whenRestoringGroups": {
@@ -823,18 +691,6 @@
   },
   "restoreGroupsIntoTargetWindow": {
     "message": "Restore tabs directly into the window"
-  },
-  "directlyIntoTheWindow": {
-    "message": "Directly Into the Window"
-  },
-  "aNewTabGroup": {
-    "message": "A New Tab Group"
-  },
-  "askWhereToRestore": {
-    "message": "Where do you want to restore your tabs?"
-  },
-  "restoreWillSaveSettings": {
-    "message": "Tab Stash will remember your choice, but you can change it later in the options, or you can temporarily override it by holding the Shift key."
   },
   "showStashedTabsInTabMenu": {
     "message": "Show Stashed Tabs in a Tab"
@@ -881,16 +737,16 @@
   "restorePageTitle": {
     "message": "Restore Privileged Tab"
   },
-  "moveSelectionToGroupTooltip$one": {
+  "moveSelectionToGroupTooltip__one": {
     "message": "Move $1 selected item to this group (hold $2 to copy)"
   },
-  "moveSelectionToGroupTooltip$other": {
+  "moveSelectionToGroupTooltip__other": {
     "message": "Move $1 selected items to this group (hold $2 to copy)"
   },
-  "moveSelectionToNewChildGroupTooltip$one": {
+  "moveSelectionToNewChildGroupTooltip__one": {
     "message": "Move $1 selected item to a new child group (hold $2 to copy)"
   },
-  "moveSelectionToNewChildGroupTooltip$other": {
+  "moveSelectionToNewChildGroupTooltip__other": {
     "message": "Move $1 selected items to a new child group (hold $2 to copy)"
   },
   "untitled": {
@@ -900,7 +756,7 @@
     "message": "<no title>"
   },
   "multipleStashRootsWarning": {
-    "message": "You have multiple \"$1\" bookmark folders, and Tab Stash isn't sure which one to use.  Click here to find out how to resolve the issue."
+    "message": "You have multiple \"$1\" bookmark folders, and Tab Stash isn't sure which one to use (for now it uses the oldest one).  Click here to find them in the bookmark manager, then rename or merge the extra ones so only one is left."
   },
   "search": {
     "message": "Search"
@@ -928,9 +784,6 @@
   },
   "hiding": {
     "message": "Hiding"
-  },
-  "resetButton": {
-    "message": "Reset"
   },
   "importingTabs": {
     "message": "Importing tabs..."

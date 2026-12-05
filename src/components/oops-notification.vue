@@ -5,30 +5,14 @@
     </div>
 
     <details :class="$style.details" @click.stop="">
-      <summary>{{ $t("crashGetHelpSummary") }}</summary>
+      <summary>{{ $t("crashDetailsSummary") }}</summary>
 
       <p>
-        {{ $t("crashOptionsHelp") }}
+        {{ $t("crashDetailsHelp") }}
       </p>
 
       <p>
-        <button @click.stop="showTroubleshooting">
-          {{ $t("crashShowTroubleshootingBtn") }}
-        </button>
-        <button @click.stop="searchGitHub">
-          {{ $t("crashSearchGitHubBtn") }}
-        </button>
-        <button
-          :disabled="!searchedForCrashes"
-          :title="!searchedForCrashes ? $t('crashReportWarnTooltip') : ''"
-          @click.stop="reportCrash"
-        >
-          {{ $t("crashReportBtn") }}
-        </button>
-      </p>
-
-      <p>
-        <output ref="err_log_el" :class="$style.err_details_list">
+        <output :class="$style.err_details_list">
           <p :class="$style.environment">
             {{ $t("crashBrowserLabel") }} {{ aboutBrowser }} ({{
               aboutPlatform
@@ -73,11 +57,8 @@
 </template>
 
 <script lang="ts">
-import {ref, type Ref} from "vue";
+import {ref} from "vue";
 import browser from "webextension-polyfill";
-
-const TROUBLESHOOTING_URL =
-  "https://josh-berry.github.io/tab-stash/support.html";
 
 const aboutBrowser = ref("<Unknown Browser>");
 if (browser.runtime.getBrowserInfo) {
@@ -106,44 +87,6 @@ import the from "../globals-ui.js";
 import {clearErrorLog, errorLog, logErrorsFrom} from "../util/oops.js";
 import Notification from "./notification.vue";
 import {$t} from "../util/index.js";
-
-const err_log_el: Ref<object | null> = ref(null);
-
-const searchedForCrashes = ref(false);
-
-const showTroubleshooting = () =>
-  logErrorsFrom(() => browser.tabs.create({url: TROUBLESHOOTING_URL}));
-
-const searchGitHub = () => {
-  // Some heuristics to widen the search (and hopefully return better results)
-  // by excluding things that look like unique identifiers.
-  const terms = errorLog[0].summary
-    .replace(/[0-9]+/g, "")
-    .replace(/:\s+\S+$/, "")
-    .replace(/\S+:\S+/g, "")
-    .replace(/\S+\.\S+/g, "")
-    .replace(/"[^"]*"/g, "")
-    .replace(/`[^`]*`/g, "")
-    .replace(/\S+\@\S+/g, "");
-  const url = `https://github.com/josh-berry/tab-stash/issues?q=is%3Aissue+${encodeURIComponent(
-    terms,
-  )}`;
-  searchedForCrashes.value = true;
-  logErrorsFrom(() => browser.tabs.create({url}));
-};
-
-const reportCrash = () => {
-  const el = <HTMLElement>err_log_el.value;
-  const crashText = el.innerText;
-  const summary = errorLog[0].summary;
-  logErrorsFrom(() =>
-    browser.tabs.create({
-      url: `https://github.com/josh-berry/tab-stash/issues/new?assignees=&labels=&projects=&template=1-crash-report.yml&crash-details=${encodeURIComponent(
-        crashText,
-      )}&title=${encodeURIComponent(`[Crash] ${summary}`)}`,
-    }),
-  );
-};
 
 const hideCrashReports = (ms: number) =>
   logErrorsFrom(async () => {

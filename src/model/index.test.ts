@@ -1245,6 +1245,43 @@ describe("model", () => {
       expect(nestedChildren.map(c => c?.title)).to.deep.equal(["3", "4"]);
     });
 
+    it("skips unstashable tabs without leaving gaps in the folder", async () => {
+      // Regression test: skipping an unstashable tab used to advance the
+      // insertion index anyway, so the next bookmark was created past the end
+      // of the folder (Firefox silently appends; Chrome throws "Index out of
+      // bounds.", as does our mock).
+      const fp = env.model.bookmarks.create({
+        title: "Empty",
+        parentId: env.model.bookmarks.stash_root.value!.id,
+      });
+      await events.next(browser.bookmarks.onCreated);
+      const folder = (await fp) as Folder;
+
+      const p = env.model.putItemsInFolder({
+        items: [
+          env.model.tabs.tab(env.tabs.left_betty.id)!,
+          env.model.tabs.tab(env.tabs.small_hidden.id)!, // hidden: skipped
+          env.model.tabs.tab(env.tabs.left_charlotte.id)!,
+        ],
+        toFolder: folder,
+        toIndex: 0,
+      });
+      await events.nextN(browser.bookmarks.onCreated, 2);
+      await events.nextN(browser.tabs.onUpdated, 2); // tabs hidden
+      const res = await p;
+
+      expect(res.map(r => (r as M.Bookmarks.Bookmark).url)).to.deep.equal([
+        `${B}#betty`,
+        `${B}#charlotte`,
+      ]);
+      expect(
+        folder.children.map(c => c && c.type === "bookmark" && c.url),
+      ).to.deep.equal([`${B}#betty`, `${B}#charlotte`]);
+      expect(
+        (await browser.bookmarks.getChildren(folder.id)).map(b => b.index),
+      ).to.deep.equal([0, 1]);
+    });
+
     it("puts tab groups into the stash", async () => {
       const win = env.model.tabs.window(env.windows.real.id)!;
       const ef = win.children[6] as TabGroupExtent;

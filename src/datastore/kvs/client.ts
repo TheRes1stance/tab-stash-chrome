@@ -20,8 +20,11 @@ export default class Client<
     connector?: (name: string) => Proto.ServicePort<K, V>,
   ) {
     this.name = service_name;
-    /* c8 ignore next -- we always pass `connector` for tests */
-    this.connect = connector ?? NanoService.connect;
+    /* c8 ignore next 4 -- we always pass `connector` for tests */
+    this.connect =
+      connector ??
+      (name =>
+        NanoService.connect(name, {keepaliveMs: NanoService.KEEPALIVE_MS}));
 
     this.onSet = event("KVS.Client.onSet", this.name);
     this.onSyncLost = event("KVS.Client.onSyncLost", this.name);

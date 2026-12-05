@@ -39,15 +39,6 @@
           {{ $t("setupSaveActive") }}</label
         >
       </p>
-      <p
-        v-if="
-          !options.canBrowserActionStash('single') ||
-          !options.canBrowserActionStash('all')
-        "
-        class="status-text note"
-      >
-        {{ $t("setupCantShowPopupNote") }}
-      </p>
       <p>
         <label :class="{disabled: !options.canBrowserActionStash('none')}"
           ><input
@@ -97,21 +88,6 @@
           />
           {{ $t("setupShowTab") }}</label
         >
-      </p>
-      <p>
-        <label :class="{disabled: !options.canBrowserActionShow('popup')}"
-          ><input
-            type="radio"
-            name="browser_action_show"
-            value="popup"
-            v-model="browser_action_show"
-            :disabled="!options.canBrowserActionShow('popup')"
-          />
-          {{ $t("setupShowPopup") }}</label
-        >
-      </p>
-      <p v-if="!options.canBrowserActionShow('popup')" class="status-text note">
-        {{ $t("setupPopupNote") }}
       </p>
       <p>
         <label :class="{disabled: !options.canBrowserActionShow('none')}"

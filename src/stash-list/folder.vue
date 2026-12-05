@@ -257,20 +257,6 @@
     :items="[folder]"
     @close="isShowingExportDialog = false"
   />
-
-  <choose-dialog
-    v-if="waitingForRestoreBehavior"
-    class="restore-choice"
-    :choices="[
-      {text: $t('directlyIntoTheWindow'), choice: 'target-window'},
-      {text: $t('aNewTabGroup'), choice: 'tab-groups'},
-    ]"
-    :default-index="1"
-    @answer="waitingForRestoreBehavior"
-  >
-    <p>{{ $t("askWhereToRestore") }}</p>
-    <p class="status-text">{{ $t("restoreWillSaveSettings") }}</p>
-  </choose-dialog>
 </template>
 
 <script lang="ts">
@@ -303,10 +289,6 @@ import type {Tab, Window} from "../model/tabs.js";
 
 import AsyncTextInput from "../components/async-text-input.vue";
 import ButtonBox from "../components/button-box.vue";
-import ChooseDialog, {
-  type CancelEvent,
-  type ChooseEvent,
-} from "../components/choose-dialog.vue";
 import DndList, {
   type ListDragEvent,
   type ListDropEvent,
@@ -329,16 +311,12 @@ type NodeWithTabs = {
   tabs: Tab[];
 };
 
-type RestoreFoldersInto =
-  (typeof the)["model"]["options"]["sync"]["state"]["restore_folders_into"];
-
 export default defineComponent({
   name: "child-folder",
 
   components: {
     AsyncTextInput,
     ButtonBox,
-    ChooseDialog: ChooseDialog<RestoreFoldersInto>,
     DndList: DndList<Node>,
     Bookmark: BookmarkVue,
     ItemIcon,
@@ -358,17 +336,11 @@ export default defineComponent({
     isVisible: false,
     isShowingImportDialog: false,
     isShowingExportDialog: false,
-    waitingForRestoreBehavior: undefined as
-      undefined | ((ev: ChooseEvent<RestoreFoldersInto> | CancelEvent) => void),
   }),
 
   computed: {
     altKey: altKeyName,
     bgKey: bgKeyName,
-
-    isPopupView(): boolean {
-      return the.view === "popup";
-    },
 
     filterInfo() {
       return the.model.filter.info(this.folder);
@@ -579,17 +551,7 @@ export default defineComponent({
     },
 
     showImportDialog() {
-      if (the.view !== "popup") {
-        this.isShowingImportDialog = true;
-      } else {
-        logErrorsFrom(async () => {
-          await the.model.openMainUI({
-            action: "import",
-            "to-folder": this.folder.id,
-          });
-          window.close();
-        });
-      }
+      this.isShowingImportDialog = true;
     },
 
     toggleCollapsed(ev: MouseEvent) {
@@ -692,8 +654,6 @@ export default defineComponent({
 
     restoreAll(ev: MouseEvent | KeyboardEvent) {
       this.attempt(async () => {
-        if (!(await this.ensureRestoreBehaviorChosen())) return;
-
         await the.model.restoreTabs(this.leafChildren, {
           groupTitle: shouldRestoreToTabGroup(ev) ? this.title : undefined,
           background: bgKeyPressed(ev),
@@ -709,8 +669,6 @@ export default defineComponent({
 
     restoreAndRemove(ev: MouseEvent | KeyboardEvent) {
       this.attempt(async () => {
-        if (!(await this.ensureRestoreBehaviorChosen())) return;
-
         await the.model.restoreTabs(this.leafChildren, {
           groupTitle: shouldRestoreToTabGroup(ev) ? this.title : undefined,
           background: bgKeyPressed(ev),
@@ -829,28 +787,6 @@ export default defineComponent({
           toIndex: child.children.length,
           allowDuplicates: true,
         });
-      });
-    },
-
-    ensureRestoreBehaviorChosen(): Promise<boolean> {
-      if (the.model.options.sync.state.restore_folders_into !== undefined) {
-        return Promise.resolve(true);
-      }
-
-      return new Promise(resolve => {
-        this.waitingForRestoreBehavior = ev => {
-          the.model.attempt(async () => {
-            if ("choice" in ev) {
-              await the.model.options.sync.set({
-                restore_folders_into: ev.choice,
-              });
-              resolve(true);
-            } else {
-              resolve(false);
-            }
-            this.waitingForRestoreBehavior = undefined;
-          });
-        };
       });
     },
   },

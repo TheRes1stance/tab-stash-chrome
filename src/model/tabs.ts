@@ -186,6 +186,9 @@ export class Model {
   /** Did we receive an event since the last (re)load of the model? */
   private _event_since_load: boolean = false;
 
+  /** Are we in the middle of (re)loading the model? */
+  private _loading: boolean = false;
+
   //
   // Loading data and wiring up events
   //
@@ -279,6 +282,15 @@ export class Model {
     // need to try loading again, since we don't know how the event was
     // ordered with respect to the query().
     this._event_since_load = true;
+    this._loading = true;
+    try {
+      await this._reload_until_quiet();
+    } finally {
+      this._loading = false;
+    }
+  });
+
+  private async _reload_until_quiet() {
     while (this._event_since_load) {
       this._event_since_load = false;
       trace("(Re-)loading the model");
@@ -313,7 +325,15 @@ export class Model {
         this._event_since_load,
       );
     }
-  });
+  }
+
+  /** Complain about an event for a tab we don't know about--unless we're
+   * still loading.  Chrome sends such events while a Tab Stash page is loading
+   * its model (e.g. the page's own tab finishing loading); they're harmless,
+   * since any event during a load makes reload() query the browser again. */
+  private _warnUnknownTab(message: string) {
+    if (!this._loading) console.warn(message);
+  }
 
   //
   // Accessors
@@ -438,7 +458,7 @@ export class Model {
     active?: boolean;
   }): Promise<Tab> {
     const flat_pos = _flatPositionFor(options.atParent, options.atIndex);
-    const create_tab = {
+    const create_tab = withoutUndefined({
       url: options.url !== "" ? options.url : undefined,
       title: options.title,
       cookieStoreId: options.cookieStoreId,
@@ -447,7 +467,7 @@ export class Model {
       active: options.active,
       windowId: flat_pos.parent.id,
       index: flat_pos.index,
-    };
+    });
 
     if (
       !browser.tabs.hide ||
@@ -953,7 +973,7 @@ export class Model {
       // browser.tabs.query() still returns the closed tab.  We work around this
       // by simply ignoring onUpdated events for tabs we don't recognize.
       // https://github.com/josh-berry/tab-stash/issues/321
-      console.warn(
+      this._warnUnknownTab(
         `Got onUpdated event for an unknown tab ${id}; ignoring it.`,
       );
       return;
@@ -1004,7 +1024,7 @@ export class Model {
     const t = this.tab(tabId as TabID);
     /* c8 ignore next 4 -- compensation for firefox inconsistency */
     if (!t) {
-      console.warn(`Got move event for unknown tab ${tabId}`);
+      this._warnUnknownTab(`Got move event for unknown tab ${tabId}`);
       return;
     }
 
@@ -1036,7 +1056,9 @@ export class Model {
     const t = this.tab(oldId as TabID);
     /* c8 ignore next 4 -- compensation for firefox inconsistency */
     if (!t) {
-      console.warn(`Got replace event for unknown tab ${oldId} (-> ${newId})`);
+      this._warnUnknownTab(
+        `Got replace event for unknown tab ${oldId} (-> ${newId})`,
+      );
       return;
     }
 
@@ -1050,7 +1072,7 @@ export class Model {
     const tab = this.tab(info.tabId as TabID);
     /* c8 ignore next 4 -- compensation for firefox inconsistency */
     if (!tab) {
-      console.warn(`Got activated event for unknown tab ${info.tabId}`);
+      this._warnUnknownTab(`Got activated event for unknown tab ${info.tabId}`);
       return;
     }
 
@@ -1362,6 +1384,18 @@ export class Model {
       check();
     });
   }
+}
+
+/** Returns a copy of `obj` without the properties whose value is `undefined`.
+ *
+ * Chrome validates API arguments strictly and rejects properties it doesn't
+ * know about EVEN IF their value is `undefined` (e.g. Firefox's
+ * `cookieStoreId` in tabs.create()), so optional properties must be left out
+ * entirely rather than set to `undefined`. */
+export function withoutUndefined<T extends object>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined),
+  ) as Partial<T>;
 }
 
 /** Given a regular position in the window, compute and return the equivalent

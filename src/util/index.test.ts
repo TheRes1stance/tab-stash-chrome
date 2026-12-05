@@ -66,6 +66,26 @@ describe("util", function () {
   );
 
   describe(
+    "isBrowserPageURL()",
+    callSuite(M.isBrowserPageURL, [
+      {it: "accepts chrome:// pages", i: ["chrome://settings/"], o: true},
+      {it: "accepts the new-tab page", i: ["chrome://newtab/"], o: true},
+      {
+        it: "accepts extension pages",
+        i: ["chrome-extension://abcdefghijklmnop/stash-list.html"],
+        o: true,
+      },
+      {it: "accepts about: pages", i: ["about:blank"], o: true},
+      {it: "accepts devtools: pages", i: ["devtools://devtools/x"], o: true},
+      {it: "rejects http:// URLs", i: ["http://foo.com"], o: false},
+      {it: "rejects https:// URLs", i: ["https://foo.com/x"], o: false},
+      {it: "rejects file: URLs", i: ["file:///tmp/x.html"], o: false},
+      {it: "rejects invalid URLs", i: ["not a url"], o: false},
+      {it: "rejects empty URLs", i: [""], o: false},
+    ]),
+  );
+
+  describe(
     "urlToOpen()",
     callSuite(M.urlToOpen, [
       {

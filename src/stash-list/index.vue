@@ -13,22 +13,6 @@
     >
       <OopsNotification key="oops" v-if="showCrashReport" />
       <Notification
-        key="new-features"
-        v-if="recently_updated === 'features'"
-        @activate="go('whats-new.html')"
-        @dismiss="hideWhatsNew"
-      >
-        {{ $t("whatsNewNotification", my_version) }}
-      </Notification>
-      <Notification
-        key="new-fixes"
-        v-if="recently_updated === 'fixes'"
-        @activate="go('whats-new.html')"
-        @dismiss="hideWhatsNew"
-      >
-        {{ $t("whatsNewNotificationFixes", my_version) }}
-      </Notification>
-      <Notification
         key="stash-root-warning"
         v-if="stash_root_warning"
         @activate="stash_root_warning!.help"
@@ -50,11 +34,7 @@
     </transition-group>
 
     <header class="page action-container" @click.stop="">
-      <Menu
-        v-if="view !== 'popup'"
-        class="main-menu"
-        summaryClass="action mainmenu"
-      >
+      <Menu class="main-menu" summaryClass="action mainmenu">
         <button @click.prevent="showOptions">
           <span>{{ $t("optionsMenu") }}</span>
         </button>
@@ -72,33 +52,7 @@
         <button @click.prevent="fetchMissingFavicons">
           <span>{{ $t("fetchMissingIconsMenu") }}</span>
         </button>
-        <hr />
-        <a tabindex="0" href="https://josh-berry.github.io/tab-stash/tips.html"
-          ><span>{{ $t("tipsAndTricksMenu") }}</span></a
-        >
-        <a tabindex="0" href="https://github.com/josh-berry/tab-stash/wiki"
-          ><span>{{ $t("wikiMenu") }}</span></a
-        >
-        <a
-          tabindex="0"
-          href="https://josh-berry.github.io/tab-stash/support.html"
-          ><span>{{ $t("helpAndSupportMenu") }}</span></a
-        >
-        <hr />
-        <a tabindex="0" :href="pageref('whats-new.html')"
-          ><span>{{ $t("whatsNewMenu") }}</span></a
-        >
-        <a tabindex="0" href="https://github.com/sponsors/josh-berry"
-          ><span>{{ $t("sponsorMenu") }}</span></a
-        >
       </Menu>
-
-      <a
-        v-else
-        class="action icon icon-pop-out"
-        :title="$t('showStashedTabsInTabTitle')"
-        @click.prevent="showTabUI"
-      />
 
       <SelectionMenu v-if="selection_active" />
 
@@ -122,10 +76,7 @@
 
     <folder-list ref="stashed" v-if="stashRoot" :parentFolder="stashRoot" />
 
-    <footer class="page status-text">
-      Tab Stash {{ my_version }} &mdash;
-      <a :href="pageref('whats-new.html')">{{ $t("whatsNewFooter") }}</a>
-    </footer>
+    <footer class="page status-text">Tab Stash {{ my_version }}</footer>
   </main>
 
   <transition appear name="dialog">
@@ -158,7 +109,6 @@ import {fetchInfoForSites, type SiteInfo} from "../tasks/siteinfo.js";
 import {
   type OpenableURL,
   TaskMonitor,
-  parseVersion,
   urlToOpen,
   type TaskIterator,
   $t,
@@ -213,10 +163,6 @@ export default defineComponent({
       },
     },
 
-    view(): string {
-      return document.documentElement.dataset!.view ?? "tab";
-    },
-
     stash_root_warning(): {text: string; help: () => void} | undefined {
       return the.model.bookmarks.stash_root_warning.value;
     },
@@ -232,17 +178,6 @@ export default defineComponent({
       const sr = the.model.bookmarks.stash_root.value;
       if (!sr) return undefined;
       return sr;
-    },
-
-    recently_updated(): undefined | "features" | "fixes" {
-      const last_notified = the.model.options.local.state.last_notified_version;
-      if (!last_notified || last_notified === this.my_version) return undefined;
-
-      const my = parseVersion(this.my_version);
-      const last = last_notified ? parseVersion(last_notified) : [];
-
-      if (my[0] == last[0] && my[1] == last[1]) return "fixes";
-      return "features";
     },
 
     recently_deleted() {
@@ -324,8 +259,8 @@ export default defineComponent({
   mounted() {
     if (the.view !== "tab") {
       // We wait a few frames before focusing the search box, because when
-      // opening the popup view, there are other browser-internal things that
-      // might steal focus and put it on the popup itself.
+      // opening the sidebar, there are other browser-internal things that
+      // might steal focus.
       setTimeout(() => {
         (<any>this.$refs.search).focus();
       }, 50);
@@ -451,18 +386,8 @@ export default defineComponent({
       browser.runtime.openOptionsPage().catch(console.log);
     },
 
-    showTabUI() {
-      the.model.attempt(async () => {
-        await the.model.openMainUI({});
-        window.close();
-      });
-    },
-
     go(page: string) {
       window.location.href = pageref(page);
-    },
-    hideWhatsNew() {
-      the.model.options.local.set({last_notified_version: this.my_version});
     },
 
     showExportDialog() {

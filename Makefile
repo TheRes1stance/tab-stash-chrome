@@ -26,7 +26,7 @@ DIST_PKG = $(RELEASE_DIR)/$(PACKAGE)-$(FULL_VERSION).zip
 # automatically fixed.
 debug:
 	$(MAKE) check-types
-	$(MAKE) build-dbg build-chrome-dbg
+	$(MAKE) build-dbg
 	$(MAKE) check-tests
 	$(MAKE) check-style || ( $(MAKE) fix-style && $(MAKE) debug )
 	$(MAKE) check-i18n
@@ -81,7 +81,7 @@ rel-inner:
 	@echo "Source package:  $(SRC_PKG)"
 	@echo
 	@echo "If everything looks good, run \"git push && git push --tags\", and"
-	@echo "upload to AMO."
+	@echo "upload to the Chrome Web Store."
 	@echo ""
 .PHONY: rel-inner
 
@@ -139,20 +139,37 @@ clean-working-tree:
 
 
 ## Build
+##
+## The result in dist/ is an unpacked Chrome (MV3) extension, which can be
+## loaded via chrome://extensions -> "Load unpacked".
 
-build-chrome-dbg: build-dbg
-	rsync -aHvx --delete --force dist/ dist-chrome/
-	node ./patch-manifest-for-chrome.js >dist-chrome/manifest.json || (\
-		rm -f dist-chrome/manifest.json; \
-		exit 1 \
-	)
-.PHONY: build-chrome-dbg
+BUILD_DIR = build
+BUILD_UNPACKED = $(PACKAGE)-chrome
+BUILD_ZIP = $(PACKAGE)-chrome-$(VERSION).zip
+
+# Ready-to-install release build (doesn't need a clean tree or git tags, unlike
+# `make rel`):
+#   build/tab-stash-chrome/              unpacked, for "Load unpacked"
+#   build/tab-stash-chrome-X.Y.Z.zip     packed, e.g. for the Chrome Web Store
+#
+# The extension ID is pinned by the "key" (public key) in the manifest, so it
+# doesn't depend on where the unpacked directory lives.  Its name still
+# doesn't include the version, so that after rebuilding you can just click
+# "Reload" in chrome://extensions.
+build: build-rel
+	mkdir -p $(BUILD_DIR)
+	rm -rf "$(BUILD_DIR)/$(BUILD_UNPACKED)" "$(BUILD_DIR)/$(BUILD_ZIP)"
+	cp -R dist "$(BUILD_DIR)/$(BUILD_UNPACKED)"
+	cd dist && zip -9rq "../$(BUILD_DIR)/$(BUILD_ZIP)" . -x '*.DS_Store'
+	@echo
+	@echo "Unpacked extension: $(BUILD_DIR)/$(BUILD_UNPACKED)/"
+	@echo "Packed extension:   $(BUILD_DIR)/$(BUILD_ZIP)"
+.PHONY: build
 
 build-dbg: node_modules icons dist/tab-stash.css
 	NODE_ENV=development ./node_modules/.bin/vite build -c vite.config.html.ts -m development
 	NODE_ENV=development ./node_modules/.bin/vite build -c vite.config.lib.ts -m development
 	./node_modules/.bin/copyfiles -u 1 'assets/**/*' dist
-	./node_modules/.bin/web-ext lint -s dist -i 'test.*'
 .PHONY: build-dbg
 
 build-rel:
@@ -162,7 +179,6 @@ build-rel:
 	NODE_ENV=production ./node_modules/.bin/vite build -c vite.config.html.ts -m production
 	NODE_ENV=production ./node_modules/.bin/vite build -c vite.config.lib.ts -m production
 	./node_modules/.bin/copyfiles -u 1 'assets/**/*' dist
-	./node_modules/.bin/web-ext lint -s dist -i 'test.*'
 .PHONY: build-rel
 
 node_modules: package-lock.json package.json
@@ -181,12 +197,22 @@ LOGO_ICONS = dist/icons/logo.svg \
   dist/icons/stash-one.svg \
 	dist/icons/warning.svg \
 	$(foreach size,16 32 48 64 96 128,dist/icons/logo-$(size).png)
-TOOLBAR_ICONS = dist/icons/stash-one.svg \
-	$(foreach size,16 32 64,dist/icons/logo-$(size).png) \
-	$(foreach theme,dark light,$(foreach size,16 32 64,dist/icons/$(theme)/logo-$(size).png))
+# Toolbar icons for Chrome's dark and light modes, in the colors Chrome uses for
+# its own toolbar icons.  Chrome has no "theme_icons", so the service worker
+# switches between them (see src/color-scheme/index.ts).
+ACTION_ICONS = \
+	$(foreach theme,dark light,$(foreach size,16 32,dist/icons/action-$(theme)-$(size).png))
 
-icons: $(DARK_ICONS) $(LIGHT_ICONS) $(LOGO_ICONS) $(TOOLBAR_ICONS)
+icons: $(DARK_ICONS) $(LIGHT_ICONS) $(LOGO_ICONS) $(ACTION_ICONS)
 .PHONY: icons
+
+dist/icons/action-dark-%.png: icons/logo.svg render-icon.js node_modules
+	@mkdir -p $(dir $@)
+	node render-icon.js "$<" "$@" $* c7c7c7
+
+dist/icons/action-light-%.png: icons/logo.svg render-icon.js node_modules
+	@mkdir -p $(dir $@)
+	node render-icon.js "$<" "$@" $* 474747
 
 dist/icons/dark/%.svg: icons/%.svg
 	@mkdir -p $(dir $@)
@@ -200,38 +226,28 @@ dist/icons/light/%.svg: icons/%.svg
 	@mkdir -p $(dir $@)
 	sed 's%style="[^"]*"%style="fill:#222426"%g' <$< >$@
 
-%-16.png: %.svg
-	inkscape "$<" -o "$@" -D -w 16 -h 16
-%-32.png: %.svg
-	inkscape "$<" -o "$@" -D -w 32 -h 32
-%-48.png: %.svg
-	inkscape "$<" -o "$@" -D -w 48 -h 48
-%-64.png: %.svg
-	inkscape "$<" -o "$@" -D -w 64 -h 64
-%-96.png: %.svg
-	inkscape "$<" -o "$@" -D -w 96 -h 96
-%-128.png: %.svg
-	inkscape "$<" -o "$@" -D -w 128 -h 128
-
-
-## Website
-
-BUNDLE = $(if $(shell type /opt/homebrew/opt/ruby/bin/bundle),/opt/homebrew/opt/ruby/bin/bundle,bundle)
-
-site:
-	cd docs; $(BUNDLE) install
-	cd docs; $(BUNDLE) exec jekyll serve -H 0.0.0.0
-.PHONY: site
+%-16.png: %.svg node_modules
+	node render-icon.js "$<" "$@" 16
+%-32.png: %.svg node_modules
+	node render-icon.js "$<" "$@" 32
+%-48.png: %.svg node_modules
+	node render-icon.js "$<" "$@" 48
+%-64.png: %.svg node_modules
+	node render-icon.js "$<" "$@" 64
+%-96.png: %.svg node_modules
+	node render-icon.js "$<" "$@" 96
+%-128.png: %.svg node_modules
+	node render-icon.js "$<" "$@" 128
 
 
 ## Cleanup
 
 distclean: clean
-	rm -rf node_modules docs/vendor \
+	rm -rf node_modules \
 		$(RELEASE_DIR)/$(SRCPKG_DIR) $(SRC_PKG) $(DIST_PKG) \
-		releases/*-dirty* releases/*-dev*
+		releases/*-dirty* releases/*-dev* $(BUILD_DIR)
 .PHONY: distclean
 
 clean:
-	rm -rf build.test dist dist-chrome docs/_site coverage
+	rm -rf build.test dist coverage
 .PHONY: clean

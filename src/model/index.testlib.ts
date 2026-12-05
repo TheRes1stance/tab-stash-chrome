@@ -1,4 +1,5 @@
 import {expect} from "chai";
+import browser from "webextension-polyfill";
 
 import storage_mock from "../mock/browser/storage.js";
 import * as events from "../mock/events.js";
@@ -87,6 +88,14 @@ export async function setupModelTestEnv(): Promise<ModelTestEnv> {
       new KVSCache(bookmark_metadata),
     ),
   });
+
+  // The mock browser emulates Firefox, which can hide tabs, and these tests
+  // were written for upstream's default of hiding stashed tabs.  This fork
+  // defaults to closing them (Chrome can't hide tabs), so switch back here.
+  await model.options.local.set({after_stashing_tab: "hide"});
+  await events.next(browser.storage.onChanged);
+  await events.next(browser.storage.local.onChanged);
+  await events.next(model.options.local.onChanged);
 
   // Cleanup timeouts
   afterEach(() => {

@@ -148,6 +148,29 @@ export function urlToOpen(urlstr: string): OpenableURL {
   }
 }
 
+/** Is this one of the browser's own pages (settings, the new-tab page,
+ * extension pages, about:blank...) rather than a web page or a file?  Saving
+ * those to the stash makes no sense. */
+export function isBrowserPageURL(urlstr: string): boolean {
+  let protocol: string;
+  try {
+    protocol = new URL(urlstr).protocol;
+  } catch (e) {
+    return false;
+  }
+  switch (protocol) {
+    case "about:":
+    case "chrome:":
+    case "chrome-extension:":
+    case "chrome-search:":
+    case "chrome-untrusted:":
+    case "devtools:":
+      return true;
+    default:
+      return false;
+  }
+}
+
 /** Does the inverse of urlToOpen() -- turns a possibly-redirected URL back into
  * its original form. */
 export function urlToStash(url: string | OpenableURL): string {

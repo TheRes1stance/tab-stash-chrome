@@ -1,6 +1,9 @@
 PACKAGE := $(shell node -e "x=`cat package.json`; console.log(x.name)")
 VERSION := $(shell node -e "x=`cat assets/manifest.json`; console.log(x.version)")
 COMMIT := $(shell git rev-parse --short HEAD)
+# The sources live in a subdirectory (source/) of the git repository.
+REPO_ROOT := $(shell git rev-parse --show-toplevel)
+SRC_SUBDIR := $(shell git rev-parse --show-prefix)
 DEV_TAG := $(if $(shell git tag --points-at=HEAD),,-dev)
 DIRTY_TAG := $(if $(shell git status --porcelain),-dirty,)
 FULL_VERSION := $(VERSION)$(DEV_TAG)-$(COMMIT)$(DIRTY_TAG)
@@ -64,9 +67,9 @@ rel:
 # of this file will change after the release tag is created.
 rel-inner:
 	$(MAKE) pkg-webext pkg-source
-	$(MAKE) -C $(RELEASE_DIR)/$(SRCPKG_DIR) release-tag pkg-webext pkg-source
-	@if [ ! -z "$$(diff -Nru dist $(RELEASE_DIR)/$(SRCPKG_DIR)/dist)" ]; then \
-		diff -Nru dist $(RELEASE_DIR)/$(SRCPKG_DIR)/dist; \
+	$(MAKE) -C $(RELEASE_DIR)/$(SRCPKG_DIR)/$(SRC_SUBDIR) release-tag pkg-webext pkg-source
+	@if [ ! -z "$$(diff -Nru dist $(RELEASE_DIR)/$(SRCPKG_DIR)/$(SRC_SUBDIR)dist)" ]; then \
+		diff -Nru dist $(RELEASE_DIR)/$(SRCPKG_DIR)/$(SRC_SUBDIR)dist; \
 		echo "!!!" >&2; \
 		echo "!!! Build did not reproduce correctly; check diff output above" >&2; \
 		echo "!!!" >&2; \
@@ -109,7 +112,7 @@ pkg-webext: clean-working-tree build-rel
 pkg-source: clean-working-tree
 	mkdir -p $(RELEASE_DIR)
 	rm -rf $(RELEASE_DIR)/$(SRCPKG_DIR) $(SRC_PKG)
-	git clone -b v$(VERSION) . $(RELEASE_DIR)/$(SRCPKG_DIR)
+	git clone -b v$(VERSION) $(REPO_ROOT) $(RELEASE_DIR)/$(SRCPKG_DIR)
 	git -C $(RELEASE_DIR)/$(SRCPKG_DIR) fetch -f origin
 	git -C $(RELEASE_DIR)/$(SRCPKG_DIR) gc --aggressive
 	if [ ! -z "$(find $(RELEASE_DIR)/$(SRCPKG_DIR) -type l)" ]; then \

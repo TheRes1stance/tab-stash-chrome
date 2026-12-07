@@ -90,14 +90,14 @@ exists. Most of the unit tests rely on it: they emulate Firefox.
   `browser_action` is replaced by `action`. The `alarms` permission was added.
 - **The background part is rewritten for a service worker that goes to
   sleep.** Chrome stops it after about 30 seconds of inactivity and wakes it up
-  on an event ([src/index.ts](src/index.ts)).
+  on an event ([src/index.ts](source/src/index.ts)).
   - All handlers (icon click, context menu, keyboard shortcuts, install,
     browser startup, alarms) are registered right at startup. Otherwise the
     event that woke the background up would be lost.
   - Extension pages store data (deleted items, site icons, metadata) through
     the background. If it's asleep, their connections and requests are now
     held until it's ready instead of being lost
-    ([src/util/nanoservice/live.ts](src/util/nanoservice/live.ts),
+    ([src/util/nanoservice/live.ts](source/src/util/nanoservice/live.ts),
     `listenEarly()`).
   - While any extension page is open (stash, settings, deleted items), it pings
     the background every 20 seconds, so the background doesn't fall asleep and
@@ -157,7 +157,7 @@ exists. Most of the unit tests rely on it: they emulate Firefox.
   worker can't see the theme. So the background keeps a tiny invisible
   document open (`chrome.offscreen`, the `offscreen` permission). The document
   checks the theme every 2 seconds and tells the background when it changes,
-  and the background switches the icon ([src/color-scheme/](src/color-scheme/)).
+  and the background switches the icon ([src/color-scheme/](source/src/color-scheme/)).
   Until the first message (a fraction of a second after the browser starts)
   the icon is grey.
 
@@ -178,10 +178,10 @@ exists. Most of the unit tests rely on it: they emulate Firefox.
   - context menu items in MV3 must have an `id`, separators included.
 - **Localization.** Chrome refuses to load an extension whose message names
   contain `$`, so the plural keys were renamed: `tab$one` → `tab__one`.
-  Updated `en`, `ru`, [src/util/i18n.ts](src/util/i18n.ts) and
+  Updated `en`, `ru`, [src/util/i18n.ts](source/src/util/i18n.ts) and
   `check-i18n.js`. `check-i18n.js` also skips anything in `_locales` that
   isn't a folder (such as `.DS_Store` left by Finder).
-- **PNG icons** are rendered by the [render-icon.js](render-icon.js) script
+- **PNG icons** are rendered by the [render-icon.js](source/render-icon.js) script
   with the `@resvg/resvg-js` npm package, without external programs.
 - **Fixed a bug in the original:** the deleted items page referred to a
   nonexistent `favicon.svg`.
@@ -199,10 +199,13 @@ exists. Most of the unit tests rely on it: they emulate Firefox.
 
 ## Installation
 
-1. Build the extension: `make build` (see "Building"). The extension will
-   appear in `build/tab-stash-chrome/`.
+1. Download `tab-stash-chrome-<version>.zip` from
+   [Releases](../../releases/latest) and unzip it, or build the extension
+   yourself: `make build` in the `source` folder (see "Building"). The built
+   extension will appear in `source/build/tab-stash-chrome/`.
 2. Open `chrome://extensions` and turn on "Developer mode".
-3. Click "Load unpacked" and select the `build/tab-stash-chrome` folder.
+3. Click "Load unpacked" and select the unzipped folder (or
+   `source/build/tab-stash-chrome`).
 
 Don't delete or rename the folder after installing: Chrome loads the extension
 straight from it. After a rebuild, just click the extension's reload button on
@@ -262,8 +265,9 @@ bookmarks and sync along with your other bookmarks.
 You need macOS or Linux, GNU `make`, `git`, `zip`, and Node.js with `npm`
 (tested on Node 26).
 
-Dependencies are installed automatically before the first build
-(`npm clean-install`).
+All the sources live in the `source` folder, and every command below is run
+from there (`cd source`). Dependencies are installed automatically before the
+first build (`npm clean-install`).
 
 - `make build`: a release build ready to install. All checks run first, then
   the result goes to `build/`:
@@ -278,6 +282,11 @@ Dependencies are installed automatically before the first build
   (`git status` shows no changes). It creates the `v<version>` tag and puts a
   zip of the extension and a source archive in `releases/`.
 - `make check`: checks only, no build.
+
+GitHub Actions builds the extension on every push and pull request. When the
+version in `source/assets/manifest.json` changes on `master`, the workflow
+creates a `v<version>` tag and a release named after the version, with the zip
+of the extension attached.
 
 ## License and upstream
 

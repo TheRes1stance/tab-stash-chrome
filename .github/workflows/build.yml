@@ -1,0 +1,75 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+
+      - name: Read version from manifest
+        id: version
+        run: |
+          version=$(node -p "JSON.parse(require('fs').readFileSync('assets/manifest.json', 'utf8')).version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Runs all checks (types, tests, style, i18n), then builds the release zip.
+      - name: Build
+        run: make build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tab-stash-chrome-${{ steps.version.outputs.version }}
+          path: source/build/tab-stash-chrome-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: tab-stash-chrome-${{ needs.build.outputs.version }}
+
+      # A release is created once per version: bump "version" in
+      # source/assets/manifest.json to publish a new one.
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release v$VERSION already exists, nothing to do."
+            exit 0
+          fi
+          gh release create "v$VERSION" "tab-stash-chrome-$VERSION.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes ""

@@ -1,0 +1,14 @@
+# Generated during build
+node_modules
+dist
+coverage
+
+# Release engineering
+releases/tab-stash-src-*
+releases/tab-stash-*.zip
+releases/tab-stash-src-*.tar.gz
+
+.DS_Store
+
+# Ready-to-install builds (make build)
+build/
